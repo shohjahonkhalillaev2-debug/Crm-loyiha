@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -13,10 +13,10 @@ enum Gender {
 }
 
 enum Status {
-  ACTIVE
-  INACTIVE
-  FREEZE
-  DELETE
+  active
+  inactive
+  freeze
+  delete
 }
 
 enum WeekDays {
@@ -29,18 +29,44 @@ enum WeekDays {
   Sunday
 }
 
+enum Roles {
+  superadmin
+  admin
+  teacher
+  student
+  parent
+  creator
+}
+
 model Centers {
   id         Int      @id @default(autoincrement())
   name       String   @unique
   phone      String   @unique
   password   String
-  status     Status   @default(ACTIVE)
+  status     Status   @default(active)
   created_at DateTime @default(now())
   update_at  DateTime @updatedAt
 
   branches Branches[]
+  creators Creators[]
 
   @@map("centers")
+}
+
+model Creators {
+  id        Int      @id @default(autoincrement())
+  center_id Int
+  fullname  String
+  phone     String   @unique
+  email     String?
+  password  String
+  status    Status   @default(active)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  center Centers @relation(fields: [center_id], references: [id])
+
+  @@map("creators")
 }
 
 model Branches {
@@ -49,7 +75,7 @@ model Branches {
   name      String @unique
   phone     String @unique
   address   String
-  status    Status @default(ACTIVE)
+  status    Status @default(active)
 
   created_at DateTime @default(now())
   update_at  DateTime @updatedAt
@@ -60,6 +86,24 @@ model Branches {
   teachers Teacher[]
   groups   Groups[]
   students Students[]
+  staffs   Staff[]
+}
+
+model Staff {
+  id         Int      @id @default(autoincrement())
+  branch_id  Int?
+  fullname   String
+  role       Roles
+  phone      String
+  email      String   @unique
+  birthday   DateTime
+  photo      String?
+  password   String
+  status     Status   @default(active)
+  created_at DateTime @default(now())
+  update_at  DateTime @updatedAt
+
+  branch Branches? @relation(fields: [branch_id], references: [id])
 }
 
 model Rooms {
@@ -67,7 +111,7 @@ model Rooms {
   branch_id Int
   name      String
   capacity  Int
-  status    Status @default(ACTIVE)
+  status    Status @default(active)
 
   created_at DateTime @default(now())
   update_at  DateTime @updatedAt
@@ -86,7 +130,7 @@ model Course {
   duration_month  Int
   price           Decimal
   description     String
-  status          Status  @default(ACTIVE)
+  status          Status  @default(active)
 
   created_at DateTime @default(now())
   update_at  DateTime @updatedAt
@@ -107,7 +151,7 @@ model Teacher {
   gender    Gender
   photo     String?
   passwords String
-  status    Status   @default(ACTIVE)
+  status    Status   @default(active)
 
   created_at DateTime @default(now())
   update_at  DateTime @updatedAt
@@ -127,7 +171,7 @@ model Groups {
   week_days  WeekDays[]
   start_time String
   start_date DateTime
-  status     Status     @default(ACTIVE)
+  status     Status     @default(active)
 
   created_at DateTime @default(now())
   update_at  DateTime @updatedAt
@@ -144,7 +188,7 @@ model TeachersGroup {
   id         Int    @id @default(autoincrement())
   teacher_id Int
   group_id   Int
-  status     Status @default(ACTIVE)
+  status     Status @default(active)
 
   created_at DateTime @default(now())
   update_at  DateTime @updatedAt
@@ -165,7 +209,7 @@ model Students {
   gender    Gender
   photo     String?
   passwords String
-  status    Status   @default(ACTIVE)
+  status    Status   @default(active)
 
   created_at DateTime @default(now())
   update_at  DateTime @updatedAt
@@ -180,7 +224,7 @@ model GroupStudents {
   id         Int    @id @default(autoincrement())
   Student_id Int
   group_id   Int
-  status     Status @default(ACTIVE)
+  status     Status @default(active)
 
   created_at DateTime @default(now())
   update_at  DateTime @updatedAt
